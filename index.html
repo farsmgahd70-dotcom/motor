@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f6e5c">
+<title>حسابات الدراجة</title>
+<link rel="manifest" href="./manifest.json">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:"Segoe UI",Tahoma,system-ui,sans-serif;background:#f4f6f4;color:#12211d;padding-bottom:76px}
+header{position:sticky;top:0;background:#fff;padding:14px 16px;box-shadow:0 1px 0 #e3e7e3;z-index:5}
+header h1{margin:0;font-size:17px}
+main{padding:14px}
+.card{background:#fff;border-radius:16px;padding:14px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.muted{color:#6b7b76;font-size:12px}
+.green{color:#0f6e5c}.red{color:#b3261e}
+.big{font-size:20px;font-weight:800}
+.bal{padding:16px;border-radius:16px;color:#fff}
+.bal.cash{background:#0f6e5c}.bal.jeeb{background:#1d4e89}.bal.total{background:linear-gradient(135deg,#10362e,#2c6e5e)}
+.bal .lbl{font-size:12px;opacity:.85;margin-bottom:6px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.stat{background:#fff;border-radius:14px;padding:12px}
+.stat .k{font-size:11px;color:#6b7b76}
+.stat .v{font-size:15px;font-weight:800;margin-top:4px}
+.btn{border:0;border-radius:14px;padding:15px;font-size:15px;font-weight:700;font-family:inherit;width:100%;cursor:pointer}
+.btn-primary{background:#0f6e5c;color:#fff}
+.btn-ghost{background:#e8efeb;color:#0f6e5c}
+.btn-danger{background:#fbeae8;color:#b3261e}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tabs button{flex:1;border:0;background:#e8efeb;color:#4b5b56;padding:11px;border-radius:12px;font-family:inherit;font-weight:700;font-size:14px}
+.tabs button.on{background:#0f6e5c;color:#fff}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chip{border:1px solid #d7dfda;background:#fff;border-radius:20px;padding:9px 14px;font-size:13px;font-family:inherit}
+.chip.on{background:#0f6e5c;color:#fff;border-color:#0f6e5c}
+.ops{list-style:none;padding:0;margin:0}
+.ops li{background:#fff;border-radius:14px;padding:12px;margin-bottom:8px;display:flex;gap:10px;align-items:flex-start}
+.ops .ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size:17px;flex:0 0 auto}
+.ops .b{flex:1;min-width:0}
+.ops .t{font-weight:700;font-size:14px}
+.ops .s{font-size:12px;color:#6b7b76;margin-top:3px;word-break:break-word}
+.badge{display:inline-block;font-size:11px;padding:3px 9px;border-radius:20px;margin-left:6px;font-weight:700}
+.badge.cash{background:#e7f2ea;color:#0f6e5c}
+.badge.jeeb{background:#e7edf7;color:#1d4e89}
+.del{background:none;border:0;font-size:17px;color:#b3261e;padding:4px}
+nav{position:fixed;bottom:0;right:0;left:0;background:#fff;display:flex;border-top:1px solid #e3e7e3;padding:6px 0 calc(6px + env(safe-area-inset-bottom))}
+nav button{flex:1;background:none;border:0;font-family:inherit;font-size:11px;color:#889490;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0}
+nav button.on{color:#0f6e5c;font-weight:800}
+nav span{font-size:19px}
+.empty{text-align:center;color:#889490;padding:44px 20px;font-size:14px}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.42);display:flex;align-items:flex-end;z-index:20}
+.sheet-in{background:#fff;width:100%;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+.sheet h2{margin:0 0 14px;font-size:17px}
+label{display:block;font-size:13px;font-weight:700;margin:12px 0 6px}
+input,select,textarea{width:100%;padding:13px;border:1px solid #d7dfda;border-radius:12px;font-family:inherit;font-size:15px;background:#f8faf8}
+textarea{resize:vertical;min-height:70px}
+.pay{display:flex;gap:10px}
+.pay label{flex:1;margin:0;border:2px solid #d7dfda;border-radius:14px;padding:13px;text-align:center;font-size:14px;background:#fff;font-weight:700}
+.pay input{display:none}
+.pay label.on{border-color:#0f6e5c;background:#e7f2ea;color:#0f6e5c}
+.err{color:#b3261e;font-size:12px;margin-top:5px}
+.sumbar{position:sticky;bottom:0;background:#fff;border-top:1px solid #e3e7e3;padding:10px 0;margin-top:10px;font-size:12.5px}
+.sumbar .r{display:flex;justify-content:space-between;padding:2px 0}
+.sumbar .sep{height:1px;background:#e3e7e3;margin:6px 0}
+.hr{height:1px;background:#e9edea;margin:10px 0}
+</style>
+</head>
+<body>
+<header><h1 id="title">الرئيسية</h1></header>
+<main id="view"></main>
+<nav>
+<button data-tab="home" class="on"><span>🏠</span>الرئيسية</button>
+<button data-tab="ops"><span>🔁</span>العمليات</button>
+<button data-tab="cust"><span>👤</span>الزبائن</button>
+<button data-tab="rep"><span>📄</span>الكشف</button>
+<button data-tab="bak"><span>💾</span>نسخ</button>
+</nav>
+<div id="modal"></div>
+
+<script>
+const KEY='bike_motor_v1';
+const CUR='ر.ي';
+const PAY={cash:'نقداً',jeeb:'محفظة جيب'};
+const EXP={fuel:'⛽ بترول',oil:'🛢️ زيت',repair:'🔧 سمكرة / قطع غيار',personal:'🛍️ مصروفات شخصية'};
+const TITLES={home:'الرئيسية',ops:'العمليات',cust:'الزبائن',rep:'كشف الحساب',bak:'النسخ الاحتياطي'};
+
+let db=load();
+let S={tab:'home',opTab:'trip',pay:null,search:'',fpay:'',period:'today',from:'',to:'',rpay:'',rkind:''};
+
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.ops)&&Array.isArray(d.customers))return d;}catch(e){}return{customers:[],ops:[]};}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function money(n){return Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2})+' '+CUR;}
+function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function fmtDate(s){const p=s.split('-');return p[2]+'/'+p[1]+'/'+p[0];}
+
+function totals(list){
+  const t={inc:0,exp:0,ci:0,ce:0,ji:0,je:0,trips:0,exps:0};
+  for(const o of list){
+    if(o.kind==='trip'){t.inc+=o.amount;t.trips++;o.payment==='cash'?t.ci+=o.amount:t.ji+=o.amount;}
+    else{t.exp+=o.amount;t.exps++;o.payment==='cash'?t.ce+=o.amount:t.je+=o.amount;}
+  }
+  return t;
+}
+
+function range(){
+  const n=new Date();const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  switch(S.period){
+    case 'today':return[today(),today()];
+    case 'yest':{const y=new Date(n);y.setDate(y.getDate()-1);return[iso(y),iso(y)];}
+    case 'week':{const w=new Date(n);w.setDate(w.getDate()-n.getDay());return[iso(w),today()];}
+    case 'month':return[iso(new Date(n.getFullYear(),n.getMonth(),1)),today()];
+    case 'year':return[n.getFullYear()+'-01-01',today()];
+    default:return[S.from||today(),S.to||today()];
+  }
+}
+
+/* ---------- التنقل ---------- */
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;render();});
+
+function render(){
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===S.tab));
+  document.getElementById('title').textContent=TITLES[S.tab];
+  const v=document.getElementById('view');
+  v.innerHTML = S.tab==='home'?homeHTML() : S.tab==='ops'?opsHTML() : S.tab==='cust'?custHTML() : S.tab==='rep'?repHTML() : bakHTML();
+  if(S.tab==='ops'){
+    v.querySelectorAll('[data-pay]').forEach(c=>c.onclick=()=>{S.fpay=c.dataset.pay;render();});
+    const se=document.getElementById('srch'); if(se){se.value=S.search;se.oninput=e=>{S.search=e.target.value;render();se.focus();se.setSelectionRange(se.value.length,se.value.length);};}
+  }
+  if(S.tab==='rep'){
+    v.querySelectorAll('[data-per]').forEach(c=>c.onclick=()=>{S.period=c.dataset.per;render();});
+    const a=document.getElementById('rf'),b=document.getElementById('rt');
+    if(a)a.onchange=e=>{S.from=e.target.value;render();};
+    if(b)b.onchange=e=>{S.to=e.target.value;render();};
+    const rp=document.getElementById('rpay'); if(rp)rp.onchange=e=>{S.rpay=e.target.value;render();};
+    const rk=document.getElementById('rkind'); if(rk)rk.onchange=e=>{S.rkind=e.target.value;render();};
+  }
+  if(S.tab==='cust'){
+    const se=document.getElementById('csrch'); if(se){se.value=S.search;se.oninput=e=>{S.search=e.target.value;render();se.focus();se.setSelectionRange(se.value.length,se.value.length);};}
+  }
+}
+
+/* ---------- الرئيسية ---------- */
+function homeHTML(){
+  const t=totals(db.ops);const net=t.inc-t.exp;const cb=t.ci-t.ce;const jb=t.ji-t.je;
+  return `
+  <div class="grid2" style="margin-bottom:10px">
+    <div class="bal cash"><div class="lbl">رصيد النقد</div><div class="big">${money(cb)}</div></div>
+    <div class="bal jeeb"><div class="lbl">رصيد محفظة جيب</div><div class="big">${money(jb)}</div></div>
+  </div>
+  <div class="bal total" style="margin-bottom:16px"><div class="lbl">إجمالي الرصيد</div><div class="big" style="font-size:24px">${money(cb+jb)}</div></div>
+
+  <div class="grid3" style="margin-bottom:10px">
+    <div class="stat"><div class="k">إجمالي المدخولات</div><div class="v green">${money(t.inc)}</div></div>
+    <div class="stat"><div class="k">إجمالي المصروفات</div><div class="v red">${money(t.exp)}</div></div>
+    <div class="stat"><div class="k">صافي الربح</div><div class="v ${net<0?'red':'green'}">${money(net)}</div></div>
+  </div>
+  <div class="grid2" style="margin-bottom:16px">
+    <div class="stat"><div class="k">عدد المشاوير</div><div class="v">${t.trips}</div></div>
+    <div class="stat"><div class="k">عدد المصروفات</div><div class="v">${t.exps}</div></div>
+  </div>
+
+  <div class="card">
+    <div class="muted" style="margin-bottom:8px">ملخص حسب طريقة الدفع</div>
+    <div class="row"><span>مدخولات نقداً</span><b class="green">${money(t.ci)}</b></div>
+    <div class="row"><span>مصروفات نقداً</span><b class="red">${money(t.ce)}</b></div>
+    <div class="hr"></div>
+    <div class="row"><span>مدخولات جيب</span><b class="green">${money(t.ji)}</b></div>
+    <div class="row"><span>مصروفات جيب</span><b class="red">${money(t.je)}</b></div>
+  </div>
+
+  <div class="grid2">
+    <button class="btn btn-primary" onclick="openForm('trip')">+ مشوار</button>
+    <button class="btn btn-ghost" onclick="openForm('expense')">+ مصروف</button>
+  </div>`;
+}
+
+/* ---------- العمليات ---------- */
+function opsHTML(){
+  const kind=S.opTab;
+  let list=db.ops.filter(o=>o.kind===kind);
+  if(S.fpay)list=list.filter(o=>o.payment===S.fpay);
+  if(S.search.trim()){const q=S.search.trim();list=list.filter(o=>(o.customerName||'').includes(q)||(o.notes||'').includes(q));}
+  list.sort((a,b)=>b.date.localeCompare(a.date)||b.createdAt.localeCompare(a.createdAt));
+  const sum=list.reduce((s,o)=>s+o.amount,0);
+  return `
+  <div class="tabs">
+    <button class="${kind==='trip'?'on':''}" onclick="S.opTab='trip';render()">المشاوير</button>
+    <button class="${kind==='expense'?'on':''}" onclick="S.opTab='expense';render()">المصروفات</button>
+  </div>
+  <input id="srch" placeholder="بحث بالاسم أو الملاحظة">
+  <div class="chips" style="margin-top:10px">
+    <div class="chip ${S.fpay===''?'on':''}" data-pay="">الكل</div>
+    <div class="chip ${S.fpay==='cash'?'on':''}" data-pay="cash">نقداً</div>
+    <div class="chip ${S.fpay==='jeeb'?'on':''}" data-pay="jeeb">محفظة جيب</div>
+  </div>
+  <div class="card row" style="padding:10px 14px"><span class="muted">العدد: ${list.length}</span><b class="muted">الإجمالي: ${money(sum)}</b></div>
+  ${list.length?`<ul class="ops">${list.map(o=>`
+    <li>
+      <div class="ic" style="background:${o.kind==='trip'?'#e7f2ea':'#fbeae8'}">${o.kind==='trip'?'🛵':'🧾'}</div>
+      <div class="b" onclick="openForm('${o.kind}','${o.id}')">
+        <div class="t">${esc(o.kind==='trip'?(o.customerName||'زبون محذوف'):(EXP[o.expenseType]||'مصروف'))}</div>
+        <div class="s"><span class="badge ${o.payment}">${PAY[o.payment]}</span>${fmtDate(o.date)}${o.notes?' • '+esc(o.notes):''}</div>
+      </div>
+      <div style="text-align:left">
+        <div class="${o.kind==='trip'?'green':'red'}" style="font-weight:800;font-size:14px">${money(o.amount)}</div>
+        <button class="del" onclick="delOp('${o.id}')">🗑</button>
+      </div>
+    </li>`).join('')}</ul>`:'<div class="empty">لا توجد عمليات مسجلة</div>'}
+  <button class="btn btn-primary" style="margin-top:8px" onclick="openForm('${kind}')">+ ${kind==='trip'?'مشوار جديد':'مصروف جديد'}</button>`;
+}
+
+/* ---------- الزبائن ---------- */
+function custHTML(){
+  const q=S.search.trim();
+  let list=db.customers.map(c=>{
+    const tr=db.ops.filter(o=>o.kind==='trip'&&o.customerId===c.id);
+    return{...c,trips:tr.length,total:tr.reduce((s,o)=>s+o.amount,0)};
+  });
+  if(q)list=list.filter(c=>c.name.includes(q));
+  list.sort((a,b)=>a.name.localeCompare(b.name,'ar'));
+  return `
+  <input id="csrch" placeholder="بحث عن زبون">
+  <button class="btn btn-ghost" style="margin-top:10px" onclick="addCust()">+ زبون جديد</button>
+  <div style="height:10px"></div>
+  ${list.length?list.map(c=>`
+    <div class="card row" onclick="showCust('${c.id}')">
+      <div><div class="t" style="font-weight:800">${esc(c.name)}</div>
+      <div class="muted">${c.trips} مشوار • إجمالي ${money(c.total)}</div></div>
+      <span class="muted">‹</span>
+    </div>`).join(''):'<div class="empty">لا يوجد زبائن</div>'}`;
+}
+
+function addCust(){
+  const n=prompt('اسم الزبون:');
+  if(!n||!n.trim())return;
+  if(db.customers.some(c=>c.name===n.trim()))return alert('الاسم موجود مسبقاً');
+  db.customers.push({id:uid(),name:n.trim()});save();render();
+}
+
+function showCust(id){
+  const c=db.customers.find(x=>x.id===id);if(!c)return;
+  const tr=db.ops.filter(o=>o.kind==='trip'&&o.customerId===id).sort((a,b)=>b.date.localeCompare(a.date));
+  const tot=tr.reduce((s,o)=>s+o.amount,0);
+  document.getElementById('modal').innerHTML=`<div class="sheet" onclick="if(event.target===this)closeModal()"><div class="sheet-in">
+    <h2>${esc(c.name)}</h2>
+    <div class="card row"><span>إجمالي المستلم</span><b class="green">${money(tot)}</b></div>
+    <div class="card row"><span>عدد المشاوير</span><b>${tr.length}</b></div>
+    <div class="hr"></div>
+    ${tr.length?tr.map(o=>`<div class="card"><div class="row"><b class="green">${money(o.amount)}</b><span class="muted">${fmtDate(o.date)}</span></div>
+      <div class="muted"><span class="badge ${o.payment}">${PAY[o.payment]}</span>${o.notes?esc(o.notes):''}</div></div>`).join(''):'<div class="empty">لا توجد مشاوير</div>'}
+    <div class="grid2" style="margin-top:12px">
+      <button class="btn btn-primary" onclick="closeModal();openForm('trip')">+ مشوار</button>
+      <button class="btn btn-danger" onclick="delCust('${id}')">حذف الزبون</button>
+    </div>
+  </div></div>`;
+}
+
+function delCust(id){
+  if(!confirm('حذف الزبون؟ مشاويره تبقى محفوظة.'))return;
+  db.customers=db.customers.filter(c=>c.id!==id);save();closeModal();render();
+}
+
+/* ---------- نموذج الإضافة / التعديل ---------- */
+function openForm(kind,id){
+  const op=id?db.ops.find(o=>o.id===id):null;
+  const isTrip=kind==='trip';
+  const cust=op?op.customerId:'';
+  const p=op?op.payment:'';
+  const et=op?op.expenseType:'';
+  document.getElementById('modal').innerHTML=`<div class="sheet" onclick="if(event.target===this)closeModal()"><div class="sheet-in">
+    <h2>${op?'تعديل العملية':(isTrip?'مشوار جديد':'مصروف جديد')}</h2>
+    <form id="f" onsubmit="return saveOp(event,'${kind}','${id||''}')">
+      ${isTrip?`
+        <label>اسم الزبون</label>
+        <select id="cust" required>
+          <option value="">— اختر زبوناً —</option>
+          ${db.customers.map(c=>`<option value="${c.id}" ${cust===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}
+        </select>
+        <button type="button" class="btn btn-ghost" style="margin-top:8px;padding:10px;font-size:13px" onclick="addCustInline()">+ زبون جديد</button>
+      `:`
+        <label>نوع المصروف</label>
+        <div class="chips">
+          ${Object.entries(EXP).map(([k,v])=>`<div class="chip ${et===k?'on':''}" data-et="${k}">${v}</div>`).join('')}
+        </div>
+      `}
+      <label>المبلغ (${CUR})</label>
+      <input id="amt" type="number" inputmode="decimal" step="any" min="0.01" value="${op?op.amount:''}" required>
+      <label>التاريخ</label>
+      <input id="dt" type="date" value="${op?op.date:today()}" required>
+      <label>طريقة الدفع</label>
+      <div class="pay">
+        ${Object.entries(PAY).map(([k,v])=>`<label class="${p===k?'on':''}" data-pay2="${k}">${v}</label>`).join('')}
+      </div>
+      <label id="lbl">ملاحظات ${(!isTrip&&et==='personal')?'<span class="red">(إلزامي)</span>':'(اختياري)'}</label>
+      <textarea id="nt" placeholder="${(!isTrip&&et==='personal')?'مثال: شراء طعام':''}">${op?esc(op.notes||''):''}</textarea>
+      <div id="err" class="err"></div>
+      <div class="grid2" style="margin-top:16px">
+        <button type="button" class="btn btn-ghost" onclick="closeModal()">إلغاء</button>
+        <button class="btn btn-primary">حفظ</button>
+      </div>
+    </form>
+  </div></div>`;
+
+  let pay=p, etv=et;
+  const payLabels=document.querySelectorAll('[data-pay2]');
+  payLabels.forEach(l=>l.onclick=()=>{pay=l.dataset.pay2;payLabels.forEach(x=>x.classList.toggle('on',x===l));});
+  document.querySelectorAll('[data-et]').forEach(c=>c.onclick=()=>{
+    etv=c.dataset.et;
+    document.querySelectorAll('[data-et]').forEach(x=>x.classList.toggle('on',x===c));
+    const req=etv==='personal';
+    document.getElementById('lbl').innerHTML='ملاحظات '+(req?'<span class="red">(إلزامي)</span>':'(اختياري)');
+    document.getElementById('nt').placeholder=req?'مثال: شراء طعام':'';
+  });
+
+  window._pay=()=>pay;
+  window._et=()=>etv;
+}
+
+function addCustInline(){
+  const n=prompt('اسم الزبون الجديد:');
+  if(!n||!n.trim())return;
+  let c=db.customers.find(x=>x.name===n.trim());
+  if(!c){c={id:uid(),name:n.trim()};db.customers.push(c);save();}
+  const sel=document.getElementById('cust');
+  if(sel){const o=document.createElement('option');o.value=c.id;o.textContent=c.name;o.selected=true;sel.appendChild(o);}
+}
+
+function closeModal(){document.getElementById('modal').innerHTML='';}
+
+function saveOp(e,kind,id){
+  e.preventDefault();
+  const amt=parseFloat(document.getElementById('amt').value);
+  const date=document.getElementById('dt').value;
+  const notes=document.getElementById('nt').value.trim();
+  const pay=window._pay();
+  const et=window._et?window._et():'';
+  const err=document.getElementById('err');
+  err.textContent='';
+
+  if(!amt||isNaN(amt)||amt<=0){err.textContent='المبلغ يجب أن يكون أكبر من صفر';return false;}
+  if(!date){err.textContent='التاريخ مطلوب';return false;}
+  if(!pay){err.textContent='يجب تحديد طريقة الدفع';return false;}
+  if(kind==='expense'&&!et){err.textContent='يجب تحديد نوع المصروف';return false;}
+  if(kind==='expense'&&et==='personal'&&!notes){err.textContent='سبب المصروف الشخصي إلزامي';return false;}
+
+  let customerId=null,customerName=null;
+  if(kind==='trip'){
+    customerId=document.getElementById('cust').value;
+    if(!customerId){err.textContent='اختر الزبون';return false;}
+    const c=db.customers.find(x=>x.id===customerId);customerName=c?c.name:'';
+  }
+
+  if(id){
+    const o=db.ops.find(x=>x.id===id);
+    Object.assign(o,{amount:amt,date,payment:pay,notes,expenseType:kind==='expense'?et:null,customerId,customerName});
+  }else{
+    db.ops.push({id:uid(),kind,amount:amt,date,payment:pay,expenseType:kind==='expense'?et:null,customerId,customerName,notes,createdAt:new Date().toISOString()});
+  }
+  save();closeModal();render();
+  return false;
+}
+
+function delOp(id){
+  if(!confirm('حذف العملية نهائياً؟'))return;
+  db.ops=db.ops.filter(o=>o.id!==id);save();render();
+}
+
+/* ---------- كشف الحساب ---------- */
+function repHTML(){
+  const [from,to]=range();
+  let list=db.ops.filter(o=>o.date>=from&&o.date<=to);
+  if(S.rpay)list=list.filter(o=>o.payment===S.rpay);
+  if(S.rkind)list=list.filter(o=>o.kind===S.rkind);
+  list.sort((a,b)=>a.date.localeCompare(b.date)||a.createdAt.localeCompare(b.createdAt));
+  const t=totals(list);
+  const net=t.inc-t.exp,cb=t.ci-t.ce,jb=t.ji-t.je;
+  const per=[['today','اليوم'],['yest','الأمس'],['week','هذا الأسبوع'],['month','هذا الشهر'],['year','هذه السنة'],['custom','مخصص']];
+  return `
+  <div class="chips">
+    ${per.map(([k,v])=>`<div class="chip ${S.period===k?'on':''}" data-per="${k}">${v}</div>`).join('')}
+  </div>
+  ${S.period==='custom'?`<div class="grid2" style="margin-bottom:10px">
+    <div><label style="margin-top:0">من</label><input id="rf" type="date" value="${S.from||today()}"></div>
+    <div><label style="margin-top:0">إلى</label><input id="rt" type="date" value="${S.to||today()}"></div>
+  </div>`:`<div class="muted" style="margin-bottom:10px">الفترة: ${fmtDate(from)} — ${fmtDate(to)}</div>`}
+  <div class="grid2" style="margin-bottom:12px">
+    <select id="rkind"><option value="">كل الأنواع</option>
+      <option value="trip" ${S.rkind==='trip'?'selected':''}>مدخول</option>
+      <option value="expense" ${S.rkind==='expense'?'selected':''}>مصروف</option></select>
+    <select id="rpay"><option value="">كل الطرق</option>
+      <option value="cash" ${S.rpay==='cash'?'selected':''}>نقداً</option>
+      <option value="jeeb" ${S.rpay==='jeeb'?'selected':''}>محفظة جيب</option></select>
+  </div>
+  ${list.length?`<ul class="ops">${list.map(o=>`
+    <li><div class="b">
+      <div class="t row"><span>${esc(o.kind==='trip'?(o.customerName||'زبون محذوف'):(EXP[o.expenseType]||'مصروف'))}</span>
+      <b class="${o.kind==='trip'?'green':'red'}">${o.kind==='trip'?'+':'-'}${money(o.amount)}</b></div>
+      <div class="s"><span class="badge ${o.payment}">${PAY[o.payment]}</span>${fmtDate(o.date)} • ${o.kind==='trip'?'مدخول':'مصروف'}${o.notes?' • '+esc(o.notes):''}</div>
+    </div></li>`).join('')}</ul>`:'<div class="empty">لا توجد عمليات في هذه الفترة</div>'}
+  <div class="card sumbar">
+    <div class="r"><span>إجمالي المدخولات</span><b>${money(t.inc)}</b></div>
+    <div class="r"><span>إجمالي المصروفات</span><b>${money(t.exp)}</b></div>
+    <div class="r"><b>صافي الربح</b><b class="${net<0?'red':'green'}">${money(net)}</b></div>
+    <div class="sep"></div>
+    <div class="r"><span>مدخولات نقداً</span><b>${money(t.ci)}</b></div>
+    <div class="r"><span>مصروفات نقداً</span><b>${money(t.ce)}</b></div>
+    <div class="r"><b>صافي رصيد النقد</b><b>${money(cb)}</b></div>
+    <div class="sep"></div>
+    <div class="r"><span>مدخولات جيب</span><b>${money(t.ji)}</b></div>
+    <div class="r"><span>مصروفات جيب</span><b>${money(t.je)}</b></div>
+    <div class="r"><b>صافي رصيد جيب</b><b>${money(jb)}</b></div>
+    <div class="sep"></div>
+    <div class="r"><b>إجمالي الرصيد</b><b class="${cb+jb<0?'red':'green'}">${money(cb+jb)}</b></div>
+  </div>`;
+}
+
+/* ---------- النسخ الاحتياطي ---------- */
+function bakHTML(){
+  return `
+  <div class="card muted" style="line-height:1.7">البيانات محفوظة على جهازك ولا تُحذف عند إغلاق المتصفح. صدّر نسخة احتياطية دورياً واحفظها خارج الهاتف.</div>
+  <button class="btn btn-primary" onclick="expJSON()">تصدير نسخة احتياطية</button>
+  <div style="height:10px"></div>
+  <button class="btn btn-ghost" onclick="document.getElementById('imp').click()">استعادة نسخة احتياطية</button>
+  <input id="imp" type="file" accept=".json,application/json" style="display:none" onchange="impJSON(this)">
+  <div style="height:10px"></div>
+  <button class="btn btn-danger" onclick="clearAll()">مسح كل البيانات</button>
+  <div class="card" style="margin-top:16px">
+    <div class="row"><span>عدد المشاوير</span><b>${db.ops.filter(o=>o.kind==='trip').length}</b></div>
+    <div class="row"><span>عدد المصروفات</span><b>${db.ops.filter(o=>o.kind==='expense').length}</b></div>
+    <div class="row"><span>عدد الزبائن</span><b>${db.customers.length}</b></div>
+  </div>`;
+}
+
+function expJSON(){
+  const data={app:'bike_motor',version:1,exportedAt:new Date().toISOString(),customers:db.customers,ops:db.ops};
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+  a.download='نسخة-احتياطية-'+today()+'.json';
+  a.click();URL.revokeObjectURL(a.href);
+}
+
+function impJSON(inp){
+  const f=inp.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const d=JSON.parse(r.result);
+      if(d.app!=='bike_motor'||!Array.isArray(d.ops))return alert('ملف غير صالح');
+      if(!confirm('سيتم استبدال البيانات الحالية. متابعة؟'))return;
+      db={customers:d.customers||[],ops:d.ops};save();render();alert('تمت الاستعادة');
+    }catch(e){alert('تعذر قراءة الملف');}
+  };
+  r.readAsText(f);
+  inp.value='';
+}
+
+function clearAll(){
+  if(!confirm('حذف جميع المشاوير والمصروفات والزبائن نهائياً؟'))return;
+  db={customers:[],ops:[]};save();render();
+}
+
+/* ---------- التشغيل ---------- */
+render();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body>
+</html>
